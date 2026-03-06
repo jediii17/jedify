@@ -1,0 +1,38 @@
+{
+  "name": "jedify",
+  "version": "1.0.0",
+  "description": "A simple, lightweight, and flexible toast notification library for web applications.",
+  "type": "module",
+  "main": "./dist/jedify.umd.cjs",
+  "module": "./dist/jedify.js",
+  "exports": {
+    ".": {
+      "import": "./dist/jedify.js",
+      "require": "./dist/jedify.umd.cjs"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "keywords": [
+    "toast",
+    "notification",
+    "jedify",
+    "alert",
+    "snackbar",
+    "vanilla-js",
+    "vue",
+    "lightweight"
+  ],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "vite": "^6.2.1"
+  }
+}
