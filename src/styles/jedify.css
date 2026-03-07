@@ -129,19 +129,25 @@
   
   /* Initial state (hidden) */
   opacity: 0;
-  transform: translateY(-20px) scale(0.6);
-  transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
+  transform: translateY(-20px) scale(0.95);
+  transition: 
+    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), 
+    opacity 0.4s ease,
+    max-height 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.4s ease;
+  max-height: 50px; /* Initial compact height for title only */
 }
 
 .jedify-toast--visible {
   opacity: 1;
   transform: translateY(0) scale(1);
+  max-height: 200px; /* Allow expansion for description */
 }
 
 .jedify-toast--exiting {
   opacity: 0;
-  transform: scale(0.8) translateY(-10px);
-  filter: blur(10px);
+  transform: scale(0.95) translateY(-10px);
+  filter: blur(8px);
 }
 
 /* ============================================================
@@ -185,6 +191,27 @@
   font-weight: 400;
   line-height: 1.4;
   color: var(--jedify-text-muted);
+  
+  /* Animation properties */
+  opacity: 0;
+  max-height: 0;
+  overflow: hidden;
+  transition: opacity 0.4s ease, max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), margin-top 0.4s ease;
+  margin-top: 0;
+}
+
+.jedify-toast--visible .jedify-toast__description {
+  opacity: 1;
+  max-height: 100px;
+  margin-top: 4px;
+  transition-delay: 0.3s; /* Delay fade-in so title shows first */
+}
+
+.jedify-toast--closing-description .jedify-toast__description {
+  opacity: 0 !important;
+  max-height: 0 !important;
+  margin-top: 0 !important;
+  transition-delay: 0s !important;
 }
 
 .jedify-toast__message {
