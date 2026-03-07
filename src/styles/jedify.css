@@ -1,0 +1,296 @@
+/* ============================================================
+   CSS Custom Properties (Design Tokens)
+   ============================================================ */
+:root {
+  /* Base */
+  --jedify-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --jedify-z-index: 999999;
+  --jedify-border-radius: 40px; /* Dynamic Island Pill Shape */
+  --jedify-max-width: 420px;
+  --jedify-min-width: 200px;
+  --jedify-gap: 12px;
+  --jedify-container-padding: 24px;
+  --jedify-blur: 24px;
+
+  /* Dark Theme (Default) */
+  --jedify-bg-opacity: 0.7;
+  --jedify-border-opacity: 0.15;
+  --jedify-text-main: #ffffff;
+  --jedify-text-muted: rgba(255, 255, 255, 0.6);
+  --jedify-glass-bg: rgba(20, 20, 20, var(--jedify-bg-opacity));
+  --jedify-glass-border: rgba(255, 255, 255, var(--jedify-border-opacity));
+  
+  /* Colors - Success */
+  --jedify-success: #22c55e;
+  --jedify-success-bg: rgba(34, 197, 94, 0.1);
+  --jedify-success-glow: rgba(34, 197, 94, 0.2);
+
+  /* Colors - Error */
+  --jedify-error: #ef4444;
+  --jedify-error-bg: rgba(239, 68, 68, 0.1);
+  --jedify-error-glow: rgba(239, 68, 68, 0.2);
+
+  /* Colors - Info */
+  --jedify-info: #3b82f6;
+  --jedify-info-bg: rgba(59, 130, 246, 0.1);
+  --jedify-info-glow: rgba(59, 130, 246, 0.2);
+
+  /* Colors - Warning */
+  --jedify-warning: #f59e0b;
+  --jedify-warning-bg: rgba(245, 158, 11, 0.1);
+  --jedify-warning-glow: rgba(245, 158, 11, 0.2);
+
+  /* Shadows */
+  --jedify-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.5);
+}
+
+/* Light Theme Override */
+[data-theme="light"] {
+  --jedify-bg-opacity: 0.8;
+  --jedify-border-opacity: 0.1;
+  --jedify-text-main: #000000;
+  --jedify-text-muted: rgba(0, 0, 0, 0.6);
+  --jedify-glass-bg: rgba(255, 255, 255, var(--jedify-bg-opacity));
+  --jedify-glass-border: rgba(0, 0, 0, var(--jedify-border-opacity));
+  --jedify-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.15);
+}
+
+/* ============================================================
+   Container (Position Groups)
+   ============================================================ */
+.jedify-container {
+  position: fixed;
+  z-index: var(--jedify-z-index);
+  display: flex;
+  flex-direction: column;
+  gap: var(--jedify-gap);
+  padding: var(--jedify-container-padding);
+  pointer-events: none;
+}
+
+/* Vertical alignment */
+.jedify-position-top,
+.jedify-position-top-right,
+.jedify-position-top-left {
+  top: 0;
+}
+
+.jedify-position-bottom,
+.jedify-position-bottom-right,
+.jedify-position-bottom-left {
+  bottom: 0;
+}
+
+/* Horizontal alignment */
+.jedify-position-top-right,
+.jedify-position-bottom-right {
+  right: 0;
+}
+
+.jedify-position-top-left,
+.jedify-position-bottom-left {
+  left: 0;
+}
+
+.jedify-position-top,
+.jedify-position-bottom {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.jedify-position-center {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* ============================================================
+   Toast Base (Dynamic Island Style)
+   ============================================================ */
+.jedify-toast {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px 8px 8px; /* Compact asymmetrical padding */
+  min-width: var(--jedify-min-width);
+  max-width: var(--jedify-max-width);
+  border-radius: var(--jedify-border-radius);
+  box-shadow: var(--jedify-shadow);
+  overflow: hidden;
+  pointer-events: all;
+  cursor: default;
+  font-family: var(--jedify-font);
+  background: var(--jedify-glass-bg);
+  backdrop-filter: blur(var(--jedify-blur));
+  -webkit-backdrop-filter: blur(var(--jedify-blur));
+  border: 1px solid var(--jedify-glass-border);
+  color: var(--jedify-text-main);
+  
+  /* Initial state (hidden) */
+  opacity: 0;
+  transform: translateY(-20px) scale(0.6);
+  transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
+}
+
+.jedify-toast--visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.jedify-toast--exiting {
+  opacity: 0;
+  transform: scale(0.8) translateY(-10px);
+  filter: blur(10px);
+}
+
+/* ============================================================
+   Toast Icon
+   ============================================================ */
+.jedify-toast__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: currentColor;
+}
+
+/* ============================================================
+   Toast Content
+   ============================================================ */
+.jedify-toast__content {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 8px 4px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+
+.jedify-toast__title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--jedify-text-main);
+  letter-spacing: -0.01em;
+}
+
+.jedify-toast__description {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--jedify-text-muted);
+}
+
+.jedify-toast__message {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+
+/* ============================================================
+   Close Button
+   ============================================================ */
+.jedify-toast__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--jedify-text-muted);
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 0;
+  transition: all 0.2s ease;
+}
+
+.jedify-toast__close:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: var(--jedify-text-main);
+  transform: scale(1.1);
+}
+
+/* ============================================================
+   Progress Bar (Subtle line at the bottom center)
+   ============================================================ */
+.jedify-toast__progress {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40px;
+  height: 3px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.jedify-toast__progress-bar {
+  height: 100%;
+  width: 100%;
+  transform-origin: center;
+  animation: jedify-progress linear forwards;
+  background: currentColor;
+}
+
+/* ============================================================
+   Type Variants
+   ============================================================ */
+
+.jedify-toast--success .jedify-toast__icon { background: var(--jedify-success-bg); color: var(--jedify-success); }
+.jedify-toast--error .jedify-toast__icon { background: var(--jedify-error-bg); color: var(--jedify-error); }
+.jedify-toast--info .jedify-toast__icon { background: var(--jedify-info-bg); color: var(--jedify-info); }
+.jedify-toast--warning .jedify-toast__icon { background: var(--jedify-warning-bg); color: var(--jedify-warning); }
+
+/* ============================================================
+   Animations
+   ============================================================ */
+@keyframes jedify-progress {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width: 480px) {
+  .jedify-container {
+    padding: 16px;
+    width: 100%;
+  }
+
+  .jedify-toast {
+    min-width: unset;
+    max-width: 100%;
+    margin: 0 auto;
+  }
+}
+
+/* ============================================================
+   Stretchy Hover Effect
+   ============================================================ */
+.jedify-toast:hover {
+  transform: scale(1.02);
+  box-shadow: 0 15px 50px -10px rgba(0, 0, 0, 0.6);
+}
+
+.jedify-toast:active {
+  transform: scale(0.98);
+}
+
+/* Pause progress bar on hover */
+.jedify-toast:hover .jedify-toast__progress-bar {
+  animation-play-state: paused;
+}
