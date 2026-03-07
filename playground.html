@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Jedify | Interactive Playground</title>
+    <link rel="icon" type="image/svg+xml" href="/src/utils/logo/brand_logo.svg">
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Bricolage+Grotesque:wght@700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:ital,opsz,wght,FILL@0,20..48,100..700,0..1&display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#8B5CF6",
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#0a0a0a",
+                        "neutral-dark": "#171717",
+                        "neutral-border": "#262626",
+                    },
+                    fontFamily: {
+                        "display": ["Public Sans", "sans-serif"],
+                        "heading": ["Bricolage Grotesque", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px"},
+                    letterSpacing: {
+                        "closest": "-0.10em",
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        :root {
+            --primary: #8B5CF6;
+        }
+        .glass {
+            background: rgba(10, 10, 10, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(38, 38, 38, 0.5);
+        }
+        .light .glass {
+            background: rgba(255, 255, 255, 0.7);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        .glass-card {
+            background: rgba(23, 23, 23, 0.6);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(38, 38, 38, 0.8);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .light .glass-card {
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(226, 232, 240, 1);
+        }
+        body {
+            min-height: 100dvh;
+        }
+    </style>
+</head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 selection:bg-primary/30 transition-colors duration-300">
+    <!-- Sticky Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 glass">
+        <div class="max-w-screen-xl mx-auto flex items-center justify-between px-6 h-16">
+            <div class="flex items-center gap-2">
+                <a href="index.html" class="flex items-center gap-2">
+                    <span class="font-heading text-xl font-bold tracking-closest">Jedify</span>
+                </a>
+            </div>
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#" class="text-xs text-slate-500 hover:text-primary transition-colors">Docs</a>
+                <a href="https://github.com/jediii17/jedify" target="_blank" class="text-xs text-slate-500 hover:text-primary transition-colors">Github</a>
+                <a href="playground.html" class="text-xs text-primary transition-colors font-bold">Playground</a>
+            </div>
+            <div class="flex items-center gap-4">
+                <button id="themeToggle" class="p-2 text-slate-500 hover:text-primary transition-colors">
+                    <span id="themeIcon" class="material-symbols-outlined">light_mode</span>
+                </button>
+                <div class="h-6 w-[1px] bg-neutral-border hidden md:block"></div>
+                <button class="material-symbols-outlined text-slate-400 md:hidden">menu</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Content Wrapper -->
+    <main class="pt-32 pb-24 px-6 space-y-12 flex flex-col items-center">
+        <!-- Hero Section -->
+        <section class="text-center space-y-4 max-w-2xl mx-auto">
+            <h1 class="font-heading text-6xl md:text-7xl font-extrabold tracking-closest">
+                Playground
+            </h1>
+            <p class="text-slate-500 dark:text-zinc-400 text-sm md:text-base leading-relaxed font-light">
+                Configure and test every toast type in real-time. Fine-tune your developer experience with Jedify.
+            </p>
+        </section>
+
+        <!-- Configuration Grid -->
+        <div class="w-full max-w-4xl grid gap-10">
+            <!-- Position Category -->
+            <div class="space-y-6">
+                <div class="flex items-center gap-4">
+                    <h4 class="text-[10px] font-bold text-slate-400 dark:text-zinc-500 uppercase tracking-widest">Position</h4>
+                    <div class="h-px grow bg-slate-200 dark:bg-neutral-border"></div>
+                </div>
+                <div class="flex flex-wrap items-center justify-center md:justify-start gap-3">
+                    <jedify-button data-pos="top-left" class="pos-btn" label="Top Left"></jedify-button>
+                    <jedify-button data-pos="top-center" class="pos-btn" label="Top Center" active></jedify-button>
+                    <jedify-button data-pos="top-right" class="pos-btn" label="Top Right"></jedify-button>
+                    <jedify-button data-pos="bottom-left" class="pos-btn" label="Bottom Left"></jedify-button>
+                    <jedify-button data-pos="bottom-center" class="pos-btn" label="Bottom Center"></jedify-button>
+                    <jedify-button data-pos="bottom-right" class="pos-btn" label="Bottom Right"></jedify-button>
+                </div>
+            </div>
+
+            <!-- Types Category -->
+            <div class="space-y-6">
+                <div class="flex items-center gap-4">
+                    <h4 class="text-[10px] font-bold text-slate-400 dark:text-zinc-500 uppercase tracking-widest">Types</h4>
+                    <div class="h-px grow bg-slate-200 dark:bg-neutral-border"></div>
+                </div>
+                <div class="flex flex-wrap items-center justify-center md:justify-center gap-3">
+                    <jedify-button onclick="window.triggerToast('success')" variant="success" label="Success"></jedify-button>
+                    <jedify-button onclick="window.triggerToast('error')" variant="error" label="Error"></jedify-button>
+                    <jedify-button onclick="window.triggerToast('warning')" variant="warning" label="Warning"></jedify-button>
+                    <jedify-button onclick="window.triggerToast('info')" variant="info" label="Info"></jedify-button>
+                    <jedify-button onclick="window.triggerToast('show')" variant="default" label="Default"></jedify-button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full py-25 px-6 border-t border-slate-200 dark:border-neutral-border/50 text-center">
+        <p class="text-[10px] tracking-[0.1em] text-slate-400 dark:text-zinc-600">
+            © 2026 JEDIFY - MIT LICENSE
+        </p>
+    </footer>
+
+    <!-- Scripts -->
+    <script type="module" src="/src/components/Button.js"></script>
+    <script type="module">
+        import { toast } from './src/index.js';
+
+        let currentPosition = 'top-center';
+
+        // Theme Toggle
+        const html = document.documentElement;
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        
+        const updateTheme = (isDark) => {
+            if (isDark) {
+                html.classList.add('dark');
+                html.classList.remove('light');
+                themeIcon.textContent = 'light_mode';
+            } else {
+                html.classList.remove('dark');
+                html.classList.add('light');
+                themeIcon.textContent = 'dark_mode';
+            }
+            localStorage.setItem('jedify-theme', isDark ? 'dark' : 'light');
+        };
+
+        const savedTheme = localStorage.getItem('jedify-theme') || 'dark';
+        updateTheme(savedTheme === 'dark');
+        themeToggle.addEventListener('click', () => updateTheme(!html.classList.contains('dark')));
+
+        // Position Selection
+        const posBtns = document.querySelectorAll('jedify-button.pos-btn');
+        posBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                posBtns.forEach(b => b.removeAttribute('active'));
+                btn.setAttribute('active', '');
+                currentPosition = btn.dataset.pos;
+            });
+        });
+
+        window.triggerToast = (type) => {
+            // Map playground positions to library constants
+            const positionMap = {
+                'top-left': 'top-left',
+                'top-center': 'top',
+                'top-right': 'top-right',
+                'bottom-left': 'bottom-left',
+                'bottom-center': 'bottom',
+                'bottom-right': 'bottom-right'
+            };
+            const config = { 
+                position: positionMap[currentPosition] || currentPosition,
+                duration: 4000
+            };
+            
+            if (type === 'success') {
+                toast.success("Everything's Synced", { 
+                    ...config, 
+                    description: "Your progress has been saved successfully."
+                });
+            } else if (type === 'error') {
+                toast.error("Something Went Wrong", { 
+                    ...config, 
+                    description: "We're having trouble reaching the server."
+                });
+            } else if (type === 'warning') {
+                toast.warning("Attention Required", { 
+                    ...config, 
+                    description: "Your session will expire in 5 minutes."
+                });
+            } else if (type === 'info') {
+                toast.info("Update Available", { 
+                    ...config, 
+                    description: "A new version of Jedify is ready for you."
+                });
+            } else if (type === 'show' || type === 'default') {
+                toast.show("Welcome Back", { 
+                    ...config, 
+                    description: "We've missed you! Let's build something great."
+                });
+            }
+        };
+    </script>
+</body>
+</html>

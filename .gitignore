@@ -7,10 +7,23 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Node
 node_modules
 dist
 dist-ssr
 *.local
+
+# Project Specific
+.stitch/
+.env
+.env.*
+!.env.example
+
+# Build tools & caches
+.eslintcache
+.stylelintcache
+.vite/
+.nx/
 
 # Editor directories and files
 .vscode/*

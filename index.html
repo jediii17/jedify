@@ -3,189 +3,229 @@
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-    <title>Jedify - Toast Notifications</title>
+    <title>Jedify | Premium Toast Notifications</title>
+    <link rel="icon" type="image/svg+xml" href="/src/utils/logo/brand_logo.svg">
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700;800;900&family=Manrope:wght@800&family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap" rel="stylesheet"/>
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Bricolage+Grotesque:wght@700;800&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:ital,opsz,wght,FILL@0,20..48,100..700,0..1&display=swap" rel="stylesheet"/>
     <script id="tailwind-config">
         tailwind.config = {
             darkMode: "class",
             theme: {
                 extend: {
                     colors: {
-                        "primary": "#ec5b13",
-                        "background-light": "#f8f6f6",
-                        "background-dark": "#221610",
+                        "primary": "#8B5CF6",
+                        "background-light": "#f6f6f8",
+                        "background-dark": "#0a0a0a",
+                        "neutral-dark": "#171717",
+                        "neutral-border": "#262626",
                     },
                     fontFamily: {
                         "display": ["Public Sans", "sans-serif"],
-                        "serif": ["Playfair Display", "serif"],
-                        "brand": ["Bricolage Grotesque", "sans-serif"]
+                        "heading": ["Bricolage Grotesque", "sans-serif"]
                     },
+                    borderRadius: {"DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px"},
                     letterSpacing: {
-                        "widest": ".25em",
-                    },
-                    borderRadius: {
-                        "DEFAULT": "0.5rem",
-                        "lg": "1rem",
-                        "xl": "1.5rem",
-                        "full": "9999px"
+                        "closest": "-0.10em",
                     },
                 },
             },
         }
     </script>
     <style>
-        .serif-heading { font-family: 'Playfair Display', serif; }
-        .brand-font { 
-            font-family: "Bricolage Grotesque", sans-serif;
-            font-optical-sizing: auto;
-            font-weight: 500;
-            font-style: normal;
-            font-variation-settings: "wdth" 100;
+        :root {
+            --primary: #8B5CF6;
         }
-        .ui-label { font-family: 'Public Sans', sans-serif; letter-spacing: 0.15em; text-transform: uppercase; font-size: 0.65rem; }
         .glass {
+            background: rgba(10, 10, 10, 0.7);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(38, 38, 38, 0.5);
+        }
+        .light .glass {
+            background: rgba(255, 255, 255, 0.7);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+        }
+        .glass-card {
+            background: rgba(23, 23, 23, 0.6);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(38, 38, 38, 0.8);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .light .glass-card {
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(226, 232, 240, 1);
+        }
+        .dynamic-island {
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            transform-origin: top center;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .brand-gradient {
+            background: linear-gradient(to bottom, #ffffff 0%, #a1a1aa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .light .brand-gradient {
+            background: linear-gradient(to bottom, #09090b 0%, #71717a 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        body {
+            min-height: 100dvh;
         }
     </style>
 </head>
-<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-300">
-    <!-- Header -->
-    <header class="sticky top-0 z-50 w-full glass bg-white/70 dark:bg-background-dark/70 border-b border-slate-200/50 dark:border-slate-800/50">
-        <div class="max-w-screen-xl mx-auto flex h-16 items-center justify-between px-6">
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 selection:bg-primary/30 transition-colors duration-300">
+    <!-- Sticky Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 glass">
+        <div class="max-w-screen-xl mx-auto flex items-center justify-between px-6 h-16">
             <div class="flex items-center gap-2">
-                <a href="#" class="brand-font text-xl tracking-tighter text-slate-900 dark:text-slate-100">Jedify</a>
+                <a href="index.html" class="flex items-center gap-2">
+                    <span class="font-heading text-xl font-bold tracking-closest">Jedify</span>
+                </a>
+            </div>
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#" class="text-xs text-slate-500 hover:text-primary transition-colors">Docs</a>
+                <a href="https://github.com/jediii17/jedify" target="_blank" class="text-xs text-slate-500 hover:text-primary transition-colors">Github</a>
+                <a href="playground.html" class="text-xs text-slate-500 hover:text-primary transition-colors">Playground</a>
             </div>
             <div class="flex items-center gap-4">
-                <a href="https://github.com/jediii17/jedify" target="_blank" class="ui-label text-slate-600 dark:text-slate-300 hover:text-primary transition-colors">Github</a>
-                <a href="#" class="ui-label text-slate-600 dark:text-slate-300 hover:text-primary transition-colors">Docs</a>
-                <a href="#" class="ui-label text-slate-600 dark:text-slate-300 hover:text-primary transition-colors">Playground</a>
-                <button id="themeToggle" class="flex items-center justify-center w-10 h-10 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-                    <span id="themeIcon" class="material-symbols-outlined text-slate-600 dark:text-slate-300">light_mode</span>
+                <button id="themeToggle" class="p-2 text-slate-500 hover:text-primary transition-colors">
+                    <span id="themeIcon" class="material-symbols-outlined">light_mode</span>
                 </button>
+                <div class="h-6 w-[1px] bg-neutral-border hidden md:block"></div>
+                <button class="material-symbols-outlined text-slate-400 md:hidden">menu</button>
             </div>
         </div>
-    </header>
+    </nav>
 
-    <main class="relative">
+    <!-- Content Wrapper -->
+    <main class="pt-32 pb-24 px-2 space-y-20 flex flex-col items-center">
         <!-- Hero Section -->
-        <section class="flex flex-col items-center justify-center pt-24 pb-16 px-6 text-center">
-            <h1 class="brand-font text-6xl sm:text-8xl text-slate-900 dark:text-slate-100 tracking-tighter mb-6">
+        <section class="text-center space-y-6 max-w-3xl mx-auto">
+            <h1 class="font-heading text-6xl md:text-8xl font-extrabold tracking-closest brand-gradient">
                 Jedify
             </h1>
-            <p class="max-w-md text-xs sm:text-sm text-slate-400 dark:text-slate-400 font-display leading-relaxed mb-10">
+            <p class="text-slate-500 dark:text-zinc-400 text-xs md:text-sm leading-relaxed font-light">
                 Dynamic-style toast notifications for modern web apps. Lightweight, flexible, and elegant out of the box.
             </p>
+        </section>
 
-            <!-- Copyable Code Block -->
-            <div class="w-full max-w-sm">
-                <div class="flex w-full items-stretch rounded-xl h-14 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-sm overflow-hidden group">
-                    <div class="flex items-center justify-center pl-4 text-slate-400">
-                         <span>$</span>
+        <!-- Snippet Section -->
+        <section class="w-full max-w-md mx-auto">
+            <div class="bg-white dark:bg-neutral-dark border border-slate-200 dark:border-neutral-border rounded-2xl overflow-hidden shadow-2xl">
+                <div class="flex items-center justify-between px-4 py-3 bg-slate-50 dark:bg-zinc-900/50 border-b border-slate-200 dark:border-neutral-border">
+                    <div class="flex gap-1.5">
+                        <div class="w-2.5 h-2.5 rounded-full bg-slate-300 dark:bg-zinc-700"></div>
+                        <div class="w-2.5 h-2.5 rounded-full bg-slate-300 dark:bg-zinc-700"></div>
+                        <div class="w-2.5 h-2.5 rounded-full bg-slate-300 dark:bg-zinc-700"></div>
                     </div>
-                    <input id="installInput" class="flex-1 border-none bg-transparent text-slate-700 dark:text-slate-200 focus:ring-0 px-4 text-sm font-mono" readonly value="npm install jedify"/>
-                    <div class="flex items-center p-1.5">
-                        <button id="copyBtn" class="h-full px-4 rounded-lg bg-primary text-white text-sm font-bold transition-transform active:scale-95 shadow-lg shadow-primary/20 flex items-center gap-2">
-                            <span class="material-symbols-outlined text-[18px]">content_copy</span>
-                            <span id="copyText">Copy</span>
-                        </button>
-                    </div>
+                    <span class="text-[10px] uppercase tracking-widest text-slate-400 dark:text-zinc-500 font-bold">Terminal</span>
+                </div>
+                <div class="p-5 flex items-center justify-between font-mono text-sm">
+                    <code class="text-primary dark:text-emerald-400">
+                        <span class="text-slate-400 dark:text-zinc-500">$</span> npm install jedify
+                    </code>
+                    <button id="copyBtn" class="text-slate-400 dark:text-zinc-500 hover:text-primary dark:hover:text-white transition-colors">
+                        <span id="copyIcon" class="material-symbols-outlined text-lg">content_copy</span>
+                    </button>
                 </div>
             </div>
         </section>
 
-        <!-- "Try it" Section -->
-        <section class="px-6 py-12 bg-white/30 dark:bg-background-dark/30">
-            <h4 class="text-slate-400 dark:text-slate-500 text-[10px] font-bold uppercase tracking-[0.2em] mb-8 text-center">Try it now</h4>
-            <div class="flex flex-wrap justify-center gap-3 max-w-xl mx-auto">
-                <button onclick="window.jedifyDemo.success()" class="flex items-center gap-2 h-10 px-6 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-sm font-bold shadow-sm hover:border-primary hover:text-primary transition-all group">
-                    <span class="material-symbols-outlined text-[18px] text-green-500">check_circle</span>
-                    Success
-                </button>
-                <button onclick="window.jedifyDemo.error()" class="flex items-center gap-2 h-10 px-6 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-sm font-bold shadow-sm hover:border-primary hover:text-primary transition-all">
-                    <span class="material-symbols-outlined text-[18px] text-red-500">error</span>
-                    Error
-                </button>
-                <button onclick="window.jedifyDemo.info()" class="flex items-center gap-2 h-10 px-6 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-sm font-bold shadow-sm hover:border-primary hover:text-primary transition-all">
-                    <span class="material-symbols-outlined text-[18px] text-blue-500">info</span>
-                    Info
-                </button>
-                <button onclick="window.jedifyDemo.warning()" class="flex items-center gap-2 h-10 px-6 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-sm font-bold shadow-sm hover:border-primary hover:text-primary transition-all">
-                    <span class="material-symbols-outlined text-[18px] text-amber-500">warning</span>
-                    Warning
-                </button>
-                <button onclick="window.jedifyDemo.show()" class="flex items-center gap-2 h-10 px-6 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-sm font-bold shadow-sm hover:border-primary hover:text-primary transition-all">
-                    <span class="material-symbols-outlined text-[18px] text-slate-400">notifications</span>
-                    Default
-                </button>
+        <!-- Interactive Playground -->
+        <section class="w-full max-w-4xl space-y-6">
+            <h3 class="text-center text-slate-400 dark:text-zinc-500 text-[10px] font-bold uppercase tracking-[0.3em]">Live Playground</h3>
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <jedify-button onclick="window.jedifyDemo.success()" variant="success" label="Success"></jedify-button>
+                <jedify-button onclick="window.jedifyDemo.error()" variant="error" label="Error"></jedify-button>
+                <jedify-button onclick="window.jedifyDemo.warning()" variant="warning" label="Warning"></jedify-button>
+                <jedify-button onclick="window.jedifyDemo.info()" variant="info" label="Info"></jedify-button>
+                <jedify-button onclick="window.jedifyDemo.show()" variant="default" label="Default"></jedify-button>
             </div>
         </section>
     </main>
+
     <!-- Footer -->
-    <footer class="fixed bottom-0 left-0 right-0 bg-white/80 dark:bg-background-dark/80 glass border-t border-slate-200/50 dark:border-slate-800/50 z-40">
-        <div class="max-w-screen-xl mx-auto px-6 h-16 flex items-center justify-between">
-            <p class="text-xs text-slate-400 uppercase tracking-tighter">
-                © 2026 JEDIFY - MIT LICENSE
-            </p>
-            <div class="flex items-center gap-6">
-              
-            </div>
-        </div>
+    <footer class="w-full py-12 px-6 border-t border-slate-200 dark:border-neutral-border/50 text-center">
+        <p class="text-[10px] tracking-[0.1em] text-slate-400 dark:text-zinc-600">
+            © 2026 JEDIFY - MIT LICENSE
+        </p>
     </footer>
 
+    <!-- Scripts -->
+    <script type="module" src="/src/components/Button.js"></script>
     <script type="module">
-        import { toast } from './src/index.js';
+        import toast from './src/index.js';
 
         // Theme Toggle Logic
         const html = document.documentElement;
         const themeToggle = document.getElementById('themeToggle');
         const themeIcon = document.getElementById('themeIcon');
-        const githubLink = "https://github.com/jediii17/jedify";
         
         const updateTheme = (isDark) => {
             if (isDark) {
                 html.classList.add('dark');
+                html.classList.remove('light');
                 themeIcon.textContent = 'light_mode';
             } else {
                 html.classList.remove('dark');
+                html.classList.add('light');
                 themeIcon.textContent = 'dark_mode';
             }
             localStorage.setItem('jedify-theme', isDark ? 'dark' : 'light');
         };
 
-        // Initialize theme
         const savedTheme = localStorage.getItem('jedify-theme') || 'dark';
         updateTheme(savedTheme === 'dark');
 
         themeToggle.addEventListener('click', () => {
-            const isDark = html.classList.contains('dark');
-            updateTheme(!isDark);
+            updateTheme(!html.classList.contains('dark'));
         });
 
         // Copy Install Snippet
         const copyBtn = document.getElementById('copyBtn');
-        const copyText = document.getElementById('copyText');
-        const installInput = document.getElementById('installInput');
+        const copyIcon = document.getElementById('copyIcon');
+        const installText = "npm install jedify";
 
         copyBtn.addEventListener('click', () => {
-            navigator.clipboard.writeText(installInput.value);
-            copyText.textContent = 'Copied!';
-            copyBtn.classList.replace('bg-primary', 'bg-green-600');
+            navigator.clipboard.writeText(installText);
+            copyIcon.textContent = 'check';
+            copyIcon.classList.add('text-emerald-500');
             setTimeout(() => {
-                copyText.textContent = 'Copy';
-                copyBtn.classList.replace('bg-green-600', 'bg-primary');
+                copyIcon.textContent = 'content_copy';
+                copyIcon.classList.remove('text-emerald-500');
             }, 2000);
         });
 
-        // Demo Logic
+        // Demo Logic - Expose to window for inline onclick handlers
         window.jedifyDemo = {
-            success: () => toast.success("Saved successfully", { position: 'top' }),
-            error: () => toast.error("Something went wrong", { position: 'top' }),
-            info: () => toast.info("New update available", { position: 'top' }),
-            warning: () => toast.warning("Session expiring", { position: 'top' }),
-            show: () => toast.show("Hello from Jedify", { position: 'top' })
+            success: () => toast.success("Everything's Synced", { 
+                description: "Your progress has been saved successfully.",
+                position: 'top',
+                duration: 4000 
+            }),
+            error: () => toast.error("Something Went Wrong", { 
+                description: "We're having trouble reaching the server.",
+                position: 'top',
+                duration: 4000
+            }),
+            info: () => toast.info("Update Available", { 
+                description: "A new version of Jedify is ready for you.",
+                position: 'top',
+                duration: 4000
+            }),
+            warning: () => toast.warning("Attention Required", { 
+                description: "Your session will expire in 5 minutes.",
+                position: 'top',
+                duration: 4000
+            }),
+            show: () => toast.show("Welcome Back", { 
+                description: "We've missed you! Let's build something great.",
+                position: 'top',
+                duration: 4000
+            })
         };
     </script>
 </body>

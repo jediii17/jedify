@@ -61,21 +61,28 @@
 .jedify-container {
   position: fixed;
   z-index: var(--jedify-z-index);
+  padding: var(--jedify-container-padding);
+  pointer-events: all; /* Required for :hover to trigger expansion */
+  /* Established as relative context for absolute children */
   display: flex;
   flex-direction: column;
-  gap: var(--jedify-gap);
-  padding: var(--jedify-container-padding);
-  pointer-events: none;
 }
 
-/* Vertical alignment */
+/* Stacking Order - Newest on top */
+.jedify-container {
+  perspective: 1000px; /* Optional for 3D feel */
+}
+
+/* Vertical alignment bounds */
 .jedify-position-top,
+.jedify-position-top-center,
 .jedify-position-top-right,
 .jedify-position-top-left {
   top: 0;
 }
 
 .jedify-position-bottom,
+.jedify-position-bottom-center,
 .jedify-position-bottom-right,
 .jedify-position-bottom-left {
   bottom: 0;
@@ -93,7 +100,9 @@
 }
 
 .jedify-position-top,
-.jedify-position-bottom {
+.jedify-position-top-center,
+.jedify-position-bottom,
+.jedify-position-bottom-center {
   left: 50%;
   transform: translateX(-50%);
 }
@@ -104,44 +113,70 @@
   transform: translate(-50%, -50%);
 }
 
+/* Absolute Anchor overrides for the children based on container */
+.jedify-position-top .jedify-toast,
+.jedify-position-top-center .jedify-toast,
+.jedify-position-top-right .jedify-toast,
+.jedify-position-top-left .jedify-toast {
+  top: 0;
+}
+
+.jedify-position-bottom .jedify-toast,
+.jedify-position-bottom-center .jedify-toast,
+.jedify-position-bottom-right .jedify-toast,
+.jedify-position-bottom-left .jedify-toast {
+  bottom: 0;
+}
+
 /* ============================================================
-   Toast Base (Dynamic Island Style)
+   Toast Layout & Positioning Wrapper
    ============================================================ */
 .jedify-toast {
-  position: relative;
+  position: absolute; /* Stack over each other */
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 12px 8px 8px; /* Compact asymmetrical padding */
-  min-width: var(--jedify-min-width);
+  flex-direction: column;
+  min-width: 300px;
   max-width: var(--jedify-max-width);
-  border-radius: var(--jedify-border-radius);
-  box-shadow: var(--jedify-shadow);
-  overflow: hidden;
-  pointer-events: all;
-  cursor: default;
-  font-family: var(--jedify-font);
-  background: var(--jedify-glass-bg);
-  backdrop-filter: blur(var(--jedify-blur));
-  -webkit-backdrop-filter: blur(var(--jedify-blur));
-  border: 1px solid var(--jedify-glass-border);
-  color: var(--jedify-text-main);
+  pointer-events: none; /* Let children handle events */
+  
+  /* Stacking & Animation Variables provided by JS */
+  --index: 0;
+  --y-offset: 0px;
+  --hover-offset-y: 0px;
+  --scale-factor: calc(1 - (var(--index) * 0.05));
+  --z-index-base: 1000;
+  z-index: calc(var(--z-index-base) - var(--index));
   
   /* Initial state (hidden) */
   opacity: 0;
-  transform: translateY(-20px) scale(0.95);
+  transform: translateY(calc(var(--y-offset) + 20px)) scale(0.8);
   transition: 
-    transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), 
-    opacity 0.4s ease,
-    max-height 0.5s cubic-bezier(0.16, 1, 0.3, 1),
-    filter 0.4s ease;
-  max-height: 50px; /* Initial compact height for title only */
+    transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), 
+    opacity 0.3s ease,
+    filter 0.3s ease;
+    
+  /* Solid dark theme override for opaque styling and notch masking */
+  --toast-bg: #1c1c1e;
 }
 
+[data-theme="light"] .jedify-toast {
+  --toast-bg: #ffffff;
+}
+
+.jedify-toast[data-align="center"] { align-items: center; }
+.jedify-toast[data-align="right"] { align-items: flex-end; }
+.jedify-toast[data-align="left"] { align-items: flex-start; }
+
 .jedify-toast--visible {
+  opacity: calc(1 - (var(--index) * 0.15));
+  transform: translateY(var(--y-offset)) scale(var(--scale-factor));
+}
+
+/* Hover Expansion state for the container */
+.jedify-container:hover .jedify-toast--visible {
+  transform: translateY(var(--hover-offset-y)) scale(1);
   opacity: 1;
-  transform: translateY(0) scale(1);
-  max-height: 200px; /* Allow expansion for description */
+  transition-delay: 0s;
 }
 
 .jedify-toast--exiting {
@@ -150,67 +185,164 @@
   filter: blur(8px);
 }
 
+/* Color Routing */
+.jedify-toast--success { --jedify-state-color: var(--jedify-success); }
+.jedify-toast--error   { --jedify-state-color: var(--jedify-error); }
+.jedify-toast--warning { --jedify-state-color: var(--jedify-warning); }
+.jedify-toast--info    { --jedify-state-color: var(--jedify-info); }
+.jedify-toast--default { --jedify-state-color: var(--jedify-text-main); }
+
+
 /* ============================================================
-   Toast Icon
+   Notched Header (Title Bar)
    ============================================================ */
+.jedify-toast__header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px 10px 12px;
+  background: var(--toast-bg);
+  border-radius: 20px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  position: relative;
+  z-index: 2;
+  pointer-events: all;
+  color: var(--jedify-state-color);
+  font-family: var(--jedify-font);
+}
+
+/* Adjust radiuses when a body exists below it */
+.jedify-toast:has(.jedify-toast__body) .jedify-toast__header {
+  padding-bottom: 12px; /* Pull down slightly to overlay seamlessly */
+  margin-bottom: -4px; /* Overlay onto body to hide internal seam */
+}
+
+.jedify-toast[data-align="center"]:has(.jedify-toast__body) .jedify-toast__header {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+.jedify-toast[data-align="right"]:has(.jedify-toast__body) .jedify-toast__header {
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 20px;
+}
+.jedify-toast[data-align="left"]:has(.jedify-toast__body) .jedify-toast__header {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 20px;
+}
+
+/* Notches (Inner Curves for Dynamic Island look) */
+.jedify-toast__header::before,
+.jedify-toast__header::after {
+  content: '';
+  position: absolute;
+  bottom: 0px; 
+  width: 16px;
+  height: 16px;
+  background: transparent;
+  pointer-events: none;
+  display: none; 
+  z-index: 2;
+  
+  /* Animate via GSAP CSS variable */
+  opacity: var(--notch-opacity, 0);
+}
+
+.jedify-toast:has(.jedify-toast__body) .jedify-toast__header::before,
+.jedify-toast:has(.jedify-toast__body) .jedify-toast__header::after {
+  display: block; 
+}
+
+/* Left curve */
+.jedify-toast__header::before {
+  left: -16px;
+  background: radial-gradient(circle at 0 0, transparent 16px, var(--toast-bg) 16.2px);
+}
+/* Right curve */
+.jedify-toast__header::after {
+  right: -16px;
+  background: radial-gradient(circle at 16px 0, transparent 16px, var(--toast-bg) 16.2px);
+}
+
+/* Override notch visibility based on alignment flush-ness */
+.jedify-toast[data-align="right"] .jedify-toast__header::after {
+  display: none;
+}
+.jedify-toast[data-align="left"] .jedify-toast__header::before {
+  display: none;
+}
+
+/* Header Content Elements */
 .jedify-toast__icon {
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(128, 128, 128, 0.1);
   color: currentColor;
 }
-
-/* ============================================================
-   Toast Content
-   ============================================================ */
-.jedify-toast__content {
-  flex: 1;
-  min-width: 0;
-  padding: 4px 8px 4px 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
-}
-
 .jedify-toast__title {
   font-size: 14px;
   font-weight: 600;
   line-height: 1.2;
-  color: var(--jedify-text-main);
   letter-spacing: -0.01em;
+  padding-right: 8px;
+}
+
+
+/* ============================================================
+   Toast Body (Description Expanded Section)
+   ============================================================ */
+.jedify-toast__body {
+  background: var(--toast-bg);
+  border-radius: 20px;
+  width: 100%;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  position: relative;
+  z-index: 1;
+  pointer-events: all;
+  
+  /* GSAP will control entrance/exit */
+  height: 0;
+  opacity: 0;
+  overflow: hidden;
+}
+
+/* Adjust top radii of body depending on where the header sits */
+.jedify-toast[data-align="right"] .jedify-toast__body {
+  border-top-right-radius: 0;
+}
+.jedify-toast[data-align="left"] .jedify-toast__body {
+  border-top-left-radius: 0;
+}
+
+.jedify-toast__body-inner {
+  padding: 16px;
+  padding-top: 20px; /* Compensate for header visual margin overlap */
 }
 
 .jedify-toast__description {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 400;
   line-height: 1.4;
   color: var(--jedify-text-muted);
-  
-  /* Animation properties */
-  opacity: 0;
-  max-height: 0;
-  overflow: hidden;
-  transition: opacity 0.4s ease, max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), margin-top 0.4s ease;
-  margin-top: 0;
+  font-family: var(--jedify-font);
 }
 
-.jedify-toast--visible .jedify-toast__description {
-  opacity: 1;
-  max-height: 100px;
-  margin-top: 4px;
-  transition-delay: 0.3s; /* Delay fade-in so title shows first */
+/* Visible State - Content styles handled by GSAP */
+.jedify-toast--visible .jedify-toast__body {
+  /* GSAP animates height and opacity */
 }
 
-.jedify-toast--closing-description .jedify-toast__description {
+/* Closing Description specific animation */
+.jedify-toast--closing-description .jedify-toast__body {
+  /* GSAP animates height to 0 */
+}
+.jedify-toast--closing-description .jedify-toast__header::before,
+.jedify-toast--closing-description .jedify-toast__header::after {
   opacity: 0 !important;
-  max-height: 0 !important;
-  margin-top: 0 !important;
   transition-delay: 0s !important;
 }
 

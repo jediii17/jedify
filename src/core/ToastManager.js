@@ -83,12 +83,9 @@ class ToastManager {
         const container = getOrCreateContainer(toastData.position);
         const el = createToastElement(toastData);
 
-        // Insert based on ordering
-        if (this.order === ORDERING.NEWEST) {
-            container.prepend(el);
-        } else {
-            container.appendChild(el);
-        }
+        // Always prepend in DOM so newest is visually in front without extra z-index hacks,
+        // though our --index css var handles z-depth properly now.
+        container.prepend(el);
 
         // Bind close button
         if (toastData.dismissible) {
@@ -105,6 +102,9 @@ class ToastManager {
             }, toastData.duration);
             this.timers.set(toastData.id, timerId);
         }
+
+        // Recalculate stacking offsets for this group
+        this._updatePositions(toastData.position);
     }
 
     /**
@@ -121,11 +121,56 @@ class ToastManager {
             this.timers.delete(toastId);
         }
 
+        // Trigger staggered exit animation (closing description first)
+        const el = document.querySelector(`[data-jedify-id="${toastId}"]`);
+        if (el) {
+            el.classList.add('jedify-toast--closing-description');
+            // Give 400ms delay for description to collapse before removal
+            await new Promise(resolve => setTimeout(resolve, 400));
+        }
+
         this.active.delete(toastId);
         await removeToastElement(toastId);
 
+        // Ensure stack adjusts fluidly after removal
+        this._updatePositions(toastData.position);
+
         // Show next queued toast for this position if available
         this._processQueue(toastData.position);
+    }
+
+    /**
+     * Updates CSS variables for 3D stacking and hover expansion.
+     * @param {string} position The top-* or bottom-* position group to update
+     * @private
+     */
+    _updatePositions(position) {
+        const isTop = position.includes('top');
+        const direction = isTop ? 1 : -1;
+        const stackOffset = 14; // pixels to peek out
+
+        // Get array of active toast DOM elements for this position, 
+        // assumed to be returned in standard DOM order (newest first due to prepend)
+        const container = document.querySelector(`.jedify-container.jedify-position-${position}`);
+        if (!container) return;
+
+        const toasts = Array.from(container.querySelectorAll('.jedify-toast'));
+        let hoverAccumulator = 0;
+
+        toasts.forEach((el, index) => {
+            // Set Z-depth index (0 is newest/frontmost)
+            el.style.setProperty('--index', index);
+
+            // Set stacked overlapping offset
+            el.style.setProperty('--y-offset', `${direction * index * stackOffset}px`);
+
+            // Set hover expansion offset (add up actual heights plus gap)
+            el.style.setProperty('--hover-offset-y', `${direction * hoverAccumulator}px`);
+
+            // accumulate height + 12px gap for the next toast's hover position
+            const toastHeight = el.getBoundingClientRect().height || 50;
+            hoverAccumulator += toastHeight + 12;
+        });
     }
 
     /**

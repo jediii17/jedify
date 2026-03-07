@@ -3,6 +3,7 @@
  * Handles all DOM manipulation for toast notifications.
  */
 
+import { gsap } from 'gsap';
 import { ICONS, TOAST_TYPES } from '../utils/constants.js';
 
 /** @type {Map<string, HTMLElement>} */
@@ -41,11 +42,37 @@ export function createToastElement(toastData) {
     el.setAttribute('data-jedify-id', toastData.id);
     el.setAttribute('role', 'alert');
 
+    // Determine alignment for the notch styling (top-right anchors to right, etc.)
+    const alignMap = {
+        'top-right': 'right',
+        'bottom-right': 'right',
+        'top-left': 'left',
+        'bottom-left': 'left',
+        'top': 'center',
+        'bottom': 'center',
+        'top-center': 'center',
+        'bottom-center': 'center'
+    };
+    const align = alignMap[toastData.position] || 'center';
+    el.setAttribute('data-align', align);
+
     el.innerHTML = buildInnerHTML(toastData);
 
     // Trigger enter animation
     requestAnimationFrame(() => {
         el.classList.add('jedify-toast--visible');
+
+        const body = el.querySelector('.jedify-toast__body');
+        const header = el.querySelector('.jedify-toast__header');
+
+        if (body) {
+            const tl = gsap.timeline();
+            tl.fromTo(body,
+                { height: 0, opacity: 0 },
+                { height: "auto", opacity: 1, duration: 0.5, ease: "back.out(1.2)", delay: 0.1 }
+            );
+            tl.to(header, { "--notch-opacity": 1, duration: 0.3 }, "-=0.35");
+        }
     });
 
     return el;
@@ -66,27 +93,32 @@ function buildInnerHTML(toastData) {
     const hasTitle = toastData.title && toastData.title.trim() !== '';
     const hasDescription = toastData.description && toastData.description.trim() !== '';
 
-    let contentHTML = '';
-    if (hasTitle) {
-        contentHTML += `<div class="jedify-toast__title">${toastData.title}</div>`;
-    }
+    const progressHTML = toastData.duration > 0
+        ? `<div class="jedify-toast__progress"><div class="jedify-toast__progress-bar" style="animation-duration: ${toastData.duration}ms"></div></div>`
+        : '';
+
+    let headerHTML = `
+      <div class="jedify-toast__header">
+          <div class="jedify-toast__icon">${icon}</div>
+          ${hasTitle ? `<div class="jedify-toast__title">${toastData.title}</div>` : ''}
+          ${!hasTitle && toastData.message ? `<div class="jedify-toast__title">${toastData.message}</div>` : ''}
+          ${closeBtn}
+          ${progressHTML}
+      </div>
+    `;
+
+    let bodyHTML = '';
     if (hasDescription) {
-        contentHTML += `<div class="jedify-toast__description">${toastData.description}</div>`;
+        bodyHTML = `
+            <div class="jedify-toast__body">
+                <div class="jedify-toast__body-inner">
+                    <div class="jedify-toast__description">${toastData.description}</div>
+                </div>
+            </div>
+        `;
     }
 
-    // Fallback to message if neither title nor description is provided
-    if (!hasTitle && !hasDescription && toastData.message) {
-        contentHTML = `<p class="jedify-toast__message">${toastData.message}</p>`;
-    }
-
-    return `
-    <div class="jedify-toast__icon">${icon}</div>
-    <div class="jedify-toast__content">
-      ${contentHTML}
-    </div>
-    ${closeBtn}
-    ${toastData.duration > 0 ? `<div class="jedify-toast__progress"><div class="jedify-toast__progress-bar" style="animation-duration: ${toastData.duration}ms"></div></div>` : ''}
-  `;
+    return headerHTML + bodyHTML;
 }
 
 /**
@@ -102,11 +134,10 @@ export function removeToastElement(toastId) {
             return;
         }
 
-        el.classList.remove('jedify-toast--visible');
-        el.classList.add('jedify-toast--exiting');
+        const body = el.querySelector('.jedify-toast__body');
+        const header = el.querySelector('.jedify-toast__header');
 
-        const onEnd = () => {
-            el.removeEventListener('animationend', onEnd);
+        const cleanup = () => {
             el.remove();
 
             // Clean up empty containers
@@ -120,15 +151,19 @@ export function removeToastElement(toastId) {
             resolve();
         };
 
-        el.addEventListener('animationend', onEnd);
+        const tl = gsap.timeline({ onComplete: cleanup });
 
-        // Fallback in case animationend doesn't fire
-        setTimeout(() => {
-            if (el.parentNode) {
-                el.remove();
-            }
-            resolve();
-        }, 400);
+        if (body) {
+            // Collapse body and notches
+            tl.to(header, { "--notch-opacity": 0, duration: 0.2 })
+                .to(body, { height: 0, opacity: 0, padding: 0, duration: 0.3, ease: "power2.inOut" }, "<");
+
+            // Fade out the whole toast
+            tl.to(el, { opacity: 0, y: "-=10", scale: 0.95, duration: 0.3, filter: "blur(8px)" }, "-=0.1");
+        } else {
+            // No body, just fade out
+            tl.to(el, { opacity: 0, y: "-=10", scale: 0.95, duration: 0.3, filter: "blur(8px)" });
+        }
     });
 }
 
@@ -144,4 +179,12 @@ export function updateToastElement(toastId, toastData) {
     // Update type class
     el.className = `jedify-toast jedify-toast--${toastData.type} jedify-toast--visible`;
     el.innerHTML = buildInnerHTML(toastData);
+
+    // Ensure body is visible since GSAP inline styles were reset by innerHTML replacement
+    const body = el.querySelector('.jedify-toast__body');
+    const header = el.querySelector('.jedify-toast__header');
+    if (body) {
+        gsap.set(body, { height: "auto", opacity: 1 });
+        gsap.set(header, { "--notch-opacity": 1 });
+    }
 }
